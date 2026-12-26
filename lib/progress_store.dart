@@ -50,6 +50,26 @@ class TrailProgressStore {
     await prefs.remove('trail.found');
   }
 
+  /// True once the player pressed Continue on the first-launch age gate.
+  Future<bool> hasAnsweredAgeGate() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool('trail.ageGateAnswered') ?? false;
+  }
+
+  /// The recorded "I am 16 or older" answer, or null before the gate.
+  Future<bool?> isSixteenOrOlder() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!(prefs.getBool('trail.ageGateAnswered') ?? false)) return null;
+    return prefs.getBool('trail.age16OrOlder') ?? true;
+  }
+
+  /// Records the age-gate checkbox. Unchecked is stored as not 16 or older.
+  Future<void> saveAgeAnswer({required bool sixteenOrOlder}) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('trail.age16OrOlder', sixteenOrOlder);
+    await prefs.setBool('trail.ageGateAnswered', true);
+  }
+
   Future<void> setHints(int hints) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('trail.hints', hints);

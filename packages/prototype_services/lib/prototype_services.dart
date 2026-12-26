@@ -7,3 +7,4 @@ library;
 export 'src/ads.dart';
 export 'src/store.dart';
 export 'src/labels.dart';
+export 'src/age_gate.dart';

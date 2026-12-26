@@ -31,7 +31,12 @@ class TrailWordsApp extends StatelessWidget {
         useMaterial3: true,
         scaffoldBackgroundColor: const Color(0xFFE7D7B8),
       ),
-      home: const TrailStartScreen(),
+      home: AgeGateGate(
+        loadAnswered: () => TrailProgressStore().hasAnsweredAgeGate(),
+        saveAnswer: (sixteenOrOlder) =>
+            TrailProgressStore().saveAgeAnswer(sixteenOrOlder: sixteenOrOlder),
+        child: const TrailStartScreen(),
+      ),
     );
   }
 }
@@ -107,7 +112,8 @@ class _TrailStartScreenState extends State<TrailStartScreen> {
                       : () async {
                           await Navigator.of(context).push(
                             MaterialPageRoute<void>(
-                              builder: (_) => TrailPlayScreen(progress: progress),
+                              builder: (_) =>
+                                  TrailPlayScreen(progress: progress),
                             ),
                           );
                           await _reload();
@@ -151,7 +157,8 @@ class _TrailPlayScreenState extends State<TrailPlayScreen> {
   GridPos? _dragStart;
   GridPos? _dragEnd;
   GridPos? _revealed;
-  String _note = 'Drag across a word. Lines can run sideways, up, down, or diagonally.';
+  String _note =
+      'Drag across a word. Lines can run sideways, up, down, or diagonally.';
   bool _timeUp = false;
 
   @override
@@ -314,7 +321,10 @@ class _TrailPlayScreenState extends State<TrailPlayScreen> {
                       child: Text(
                         'Stop one · Trail kit',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     if (_timerOn)
@@ -331,32 +341,41 @@ class _TrailPlayScreenState extends State<TrailPlayScreen> {
                       aspectRatio: 1,
                       child: LayoutBuilder(
                         builder: (context, constraints) {
-                          final size = Size(constraints.maxWidth, constraints.maxHeight);
+                          final size = Size(
+                            constraints.maxWidth,
+                            constraints.maxHeight,
+                          );
                           return Semantics(
                             label: 'Letter grid',
                             child: GestureDetector(
-                            onPanStart: (details) {
-                              final cell = _cellAt(details.localPosition, size);
-                              setState(() {
-                                _dragStart = cell;
-                                _dragEnd = cell;
-                              });
-                            },
-                            onPanUpdate: (details) {
-                              final cell = _cellAt(details.localPosition, size);
-                              if (cell == null) return;
-                              setState(() => _dragEnd = cell);
-                            },
-                            onPanEnd: (_) => _finishSelection(),
-                            child: CustomPaint(
-                              painter: _LetterGridPainter(
-                                selected: selected,
-                                found: _found,
-                                revealed: _revealed,
+                              onPanStart: (details) {
+                                final cell = _cellAt(
+                                  details.localPosition,
+                                  size,
+                                );
+                                setState(() {
+                                  _dragStart = cell;
+                                  _dragEnd = cell;
+                                });
+                              },
+                              onPanUpdate: (details) {
+                                final cell = _cellAt(
+                                  details.localPosition,
+                                  size,
+                                );
+                                if (cell == null) return;
+                                setState(() => _dragEnd = cell);
+                              },
+                              onPanEnd: (_) => _finishSelection(),
+                              child: CustomPaint(
+                                painter: _LetterGridPainter(
+                                  selected: selected,
+                                  found: _found,
+                                  revealed: _revealed,
+                                ),
+                                child: const SizedBox.expand(),
                               ),
-                              child: const SizedBox.expand(),
                             ),
-                          ),
                           );
                         },
                       ),
@@ -530,17 +549,17 @@ class TrailMapBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      painter: _MapPainter(),
-      child: child,
-    );
+    return CustomPaint(painter: _MapPainter(), child: child);
   }
 }
 
 class _MapPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFFE7D7B8));
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFFE7D7B8),
+    );
     final contour = Paint()
       ..color = const Color(0x338A6A43)
       ..style = PaintingStyle.stroke
@@ -625,7 +644,12 @@ class _LetterGridPainter extends CustomPainter {
     for (var row = 0; row < levelOneSize; row++) {
       for (var col = 0; col < levelOneSize; col++) {
         final pos = GridPos(row, col);
-        final rect = Rect.fromLTWH(col * cell, row * cell, cell, cell).deflate(3);
+        final rect = Rect.fromLTWH(
+          col * cell,
+          row * cell,
+          cell,
+          cell,
+        ).deflate(3);
         Color fill = const Color(0x00FFFFFF);
         if (foundCells.contains(pos)) fill = const Color(0xFFD9C3A0);
         if (selected.contains(pos)) fill = const Color(0xFFC9845A);
